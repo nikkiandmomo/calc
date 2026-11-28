@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>과금 계산기</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--tx:#2a2622;--sub:#7a726a;--ln:#e8e2da;--ac:#d9608a;--ac2:#fbe3ec;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1917;--card:#262321;--tx:#eee8e1;--sub:#a39a90;--ln:#3a3531;--ac:#f08bb0;--ac2:#4a2a38;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1917;--card:#262321;--tx:#eee8e1;--sub:#a39a90;--ln:#3a3531;--ac:#f08bb0;--ac2:#4a2a38;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding-bottom:calc(var(--bh,150px) + 24px)}
+#tip{scroll-margin-bottom:calc(var(--bh,150px) + 12px)}
+main{max-width:640px;margin:0 auto;padding:12px}
+h1{font-size:18px;margin:6px 4px 2px}.sub{color:var(--sub);font-size:12px;margin:0 4px 10px}
+details{background:var(--card);border:1px solid var(--ln);border-radius:12px;margin-bottom:10px;overflow:hidden}
+summary{padding:12px 14px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+summary small{color:var(--ac);font-weight:600;white-space:nowrap}
+label.it{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-top:1px solid var(--ln);cursor:pointer}
+label.it.on{background:var(--ac2)}
+input[type=checkbox]{width:20px;height:20px;margin-top:2px;accent-color:var(--ac);flex:none}
+.b{flex:1;min-width:0}.t{display:flex;justify-content:space-between;gap:8px}.t b{font-weight:600}.p{white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--sub);margin-top:2px}
+.nt{font-size:11.5px;color:var(--sub);margin-top:3px}
+.tiers{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:10px 14px;border-top:1px solid var(--ln);font-size:13px}
+.tiers .nt{align-self:stretch}.gr{color:var(--sub)}
+.tiers span{display:inline-block;margin:0;padding:2px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--sub)}
+.tiers span.ok{background:var(--ac2);color:var(--tx);border-color:var(--ac)}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+#bar .in{max-width:640px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}
+.grid div{font-size:11px;color:var(--sub)}.grid b{display:block;font-size:15px;color:var(--tx)}
+.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+button{font:inherit;font-size:12px;border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:8px;padding:4px 10px}
+.ss{font-weight:400;font-size:11.5px;color:var(--sub);margin-top:2px}
+.sh{padding:8px 14px;font-size:13px;font-weight:600;color:var(--ac);background:var(--bg);border-top:1px solid var(--ln)}
+.full{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1px solid var(--ln);padding-top:6px}.full b{display:inline}
+.tip p{margin:0 0 6px}.tip{font-size:12px;color:var(--sub);padding:10px 14px;border-top:1px solid var(--ln)}
+</style></head><body>
+<main>
+<h1>인피니티 니키 과금 계산기 (3.0 시즌)</h1>
+<p class="sub">체크 상태는 이 기기의 브라우저에만 저장돼요. 다른 사람과 공유되지 않아요.</p>
+<div id="app"></div>
+<details id="tip"><summary>※ TIP</summary>
+<div class="tip" id="cp"></div></details>
+</main>
+<div id="bar"><div class="in">
+<div class="row"><b id="won" style="font-size:18px"></b><span><button id="rs">초기화</button></span></div>
+<div class="grid" id="sm"></div></div></div>
+<script>
+const D={"secs": [{"k": "top", "t": "월정액/시즌 패스", "sub": "", "items": [{"k": "top", "dl": "계시수정", "fl": "스타스톤", "r": 10, "l": "월정액", "c": 6200.0, "d": 0, "e": 2700.0, "f": 300.0, "g": 300.0, "n": ""}, {"k": "top", "dl": "계시수정", "fl": "스타스톤", "r": 11, "l": "아득한 찬가", "c": 14000.0, "d": 5.0, "e": 1360.0, "f": 0, "g": 680.0, "n": ""}, {"k": "top", "dl": "계시수정", "fl": "스타스톤", "r": 12, "l": "기적의 서사시", "c": 27000.0, "d": 5.0, "e": 1360.0, "f": 980.0, "g": 1260.0, "n": ""}]}, {"k": "star", "t": "♾️ 스타스톤 패키지", "sub": "", "items": [{"k": "star", "dl": "", "fl": "스타스톤", "r": 16, "l": "무한스타스톤1", "c": 1500.0, "d": 0, "e": 0, "f": 60.0, "g": 60.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 17, "l": "무한스타스톤2", "c": 6200.0, "d": 0, "e": 0, "f": 300.0, "g": 300.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 18, "l": "무한스타스톤3", "c": 20000.0, "d": 0, "e": 0, "f": 980.0, "g": 980.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 19, "l": "무한스타스톤4", "c": 42000.0, "d": 0, "e": 0, "f": 1980.0, "g": 1980.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 20, "l": "무한스타스톤5", "c": 65000.0, "d": 0, "e": 0, "f": 3280.0, "g": 3280.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 21, "l": "무한스타스톤6", "c": 129000.0, "d": 0, "e": 0, "f": 6480.0, "g": 6480.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 23, "l": "무한스타스톤1 x2배", "c": 1500.0, "d": 0, "e": 0, "f": 120.0, "g": 60.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 24, "l": "무한스타스톤2 x2배", "c": 6200.0, "d": 0, "e": 0, "f": 600.0, "g": 300.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 25, "l": "무한스타스톤3 x2배", "c": 20000.0, "d": 0, "e": 0, "f": 1960.0, "g": 980.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 26, "l": "무한스타스톤4 x2배", "c": 42000.0, "d": 0, "e": 0, "f": 1980.0, "g": 1980.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 27, "l": "무한스타스톤5 x2배", "c": 65000.0, "d": 0, "e": 0, "f": 3960.0, "g": 3280.0, "n": ""}, {"k": "star", "dl": "", "fl": "스타스톤", "r": 28, "l": "무한스타스톤6 x2배", "c": 129000.0, "d": 0, "e": 0, "f": 12960.0, "g": 6480.0, "n": ""}]}, {"k": "season", "t": "♾️ 시즌 패키지", "sub": "", "items": [{"k": "season", "dl": "계시수정", "fl": "", "r": 32, "l": "1 (묶음) 낱개 대비 할인 14%", "c": 2300.0, "d": 3.0, "e": 0, "f": 0, "g": 90.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 33, "l": "2 (묶음) 낱개 대비 할인 13%", "c": 2600.0, "d": 4.0, "e": 0, "f": 0, "g": 120.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 34, "l": "3 (묶음O / But 할인X)", "c": 2600.0, "d": 3.0, "e": 0, "f": 0, "g": 120.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 35, "l": "3 (묶음O / But 할인X) (추가분)", "c": 2600.0, "d": 3.0, "e": 0, "f": 0, "g": 120.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 36, "l": "4 (묶음) 낱개 대비 할인 3.22%", "c": 12000.0, "d": 12.0, "e": 0, "f": 0, "g": 600.0, "n": "※ 4번 패키지는 공홈에서 쿠폰 11,000 할인 맞출 때만 웹 구매 추천 낱개가로 12,400원이 되는데 그 쿠폰 아니면 그냥 에픽 결제로 묶음 할인 12,000원 사서 5% 리워드 받는 게 나음", "merged": 1}, {"k": "season", "dl": "계시수정", "fl": "", "r": 37, "l": "5 (무조건 낱개 구매)", "c": 9200.0, "d": 8.0, "e": 0, "f": 0, "g": 450.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 38, "l": "5 (무조건 낱개 구매) (추가분)", "c": 9200.0, "d": 8.0, "e": 0, "f": 0, "g": 450.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 39, "l": "6 (무조건 낱개 구매)", "c": 14000.0, "d": 10.0, "e": 0, "f": 0, "g": 680.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 40, "l": "6 (무조건 낱개 구매) (추가분)", "c": 14000.0, "d": 10.0, "e": 0, "f": 0, "g": 680.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 41, "l": "7 (묶음) 낱개 대비 할인 1.25%", "c": 39500.0, "d": 30.0, "e": 0, "f": 0, "g": 1960.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 42, "l": "(낱개) 묶음 샀으면 선택 X", "c": 20000.0, "d": 15.0, "e": 0, "f": 0, "g": 980.0, "n": "", "ind": "7 ", "gray": 1}, {"k": "season", "dl": "계시수정", "fl": "", "r": 43, "l": "(낱개) 묶음 샀으면 선택 X", "c": 20000.0, "d": 15.0, "e": 0, "f": 0, "g": 980.0, "n": "", "ind": "7 ", "gray": 1}, {"k": "season", "dl": "계시수정", "fl": "", "r": 44, "l": "8 (묶음X)", "c": 42000.0, "d": 30.0, "e": 0, "f": 0, "g": 1980.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 45, "l": "8 (묶음X) (추가분)", "c": 42000.0, "d": 30.0, "e": 0, "f": 0, "g": 1980.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 46, "l": "9 (묶음X)", "c": 65000.0, "d": 50.0, "e": 0, "f": 0, "g": 3280.0, "n": ""}, {"k": "season", "dl": "계시수정", "fl": "", "r": 47, "l": "9 (묶음X) (추가분)", "c": 65000.0, "d": 50.0, "e": 0, "f": 0, "g": 3280.0, "n": ""}]}, {"k": "follow", "t": "♾️ 후속 패키지", "sub": "", "items": [{"k": "follow", "dl": "4성수정", "fl": "", "r": 51, "l": "1 (묶음) 낱개 대비 할인 14%", "c": 2300.0, "d": 3.0, "e": 0, "f": 0, "g": 90.0, "n": ""}, {"k": "follow", "dl": "4성수정", "fl": "", "r": 52, "l": "2 (묶음) 낱개 대비 할인 13%", "c": 2600.0, "d": 4.0, "e": 0, "f": 0, "g": 120.0, "n": ""}, {"k": "follow", "dl": "4성수정", "fl": "", "r": 53, "l": "3 (묶음O / But 할인X)", "c": 2600.0, "d": 3.0, "e": 0, "f": 0, "g": 120.0, "n": ""}, {"k": "follow", "dl": "4성수정", "fl": "", "r": 54, "l": "3 (묶음O / But 할인X) (추가분)", "c": 2600.0, "d": 3.0, "e": 0, "f": 0, "g": 120.0, "n": ""}, {"k": "follow", "dl": "4성수정", "fl": "", "r": 55, "l": "4 (묶음) 낱개 대비 할인 3.22%", "c": 12000.0, "d": 12.0, "e": 0, "f": 0, "g": 600.0, "n": "※ 4번 패키지는 공홈에서 쿠폰 11,000 할인 맞출 때만 웹 구매 추천 낱개가로 12,400원이 되는데 그 쿠폰 아니면 그냥 에픽 결제로 묶음 할인 12,000원 사서 5% 리워드 받는 게 나음", "merged": 1}, {"k": "follow", "dl": "4성수정", "fl": "", "r": 56, "l": "5 (무조건 낱개 구매)", "c": 9200.0, "d": 8.0, "e": 0, "f": 0, "g": 450.0, "n": ""}, {"k": "follow", "dl": "4성수정", "fl": "", "r": 57, "l": "5 (무조건 낱개 구매) (추가분)", "c": 9200.0, "d": 8.0, "e": 0, "f": 0, "g": 450.0, "n": ""}]}, {"k": "cross", "t": "♾️ 교차 패키지", "sub": "1+2를 사면 A를 주고, 2+3을 사면 B를 주는 식", "items": [{"k": "cross", "dl": "계시수정", "fl": "", "r": 61, "l": "1번", "c": 1500.0, "d": 2.0, "e": 0, "f": 0, "g": 60.0, "n": ""}, {"k": "cross", "dl": "계시수정", "fl": "", "r": 62, "l": "2번", "c": 2600.0, "d": 3.0, "e": 0, "f": 0, "g": 120.0, "n": ""}, {"k": "cross", "dl": "계시수정", "fl": "", "r": 63, "l": "3번", "c": 6200.0, "d": 6.0, "e": 0, "f": 0, "g": 300.0, "n": ""}, {"k": "cross", "dl": "계시수정", "fl": "", "r": 64, "l": "4번", "c": 9200.0, "d": 9.0, "e": 0, "f": 0, "g": 450.0, "n": ""}, {"k": "cross", "dl": "계시수정", "fl": "", "r": 65, "l": "5번", "c": 14000.0, "d": 11.0, "e": 0, "f": 0, "g": 680.0, "n": ""}]}, {"k": "seq", "t": "♾️ 연속 패키지", "sub": "[복각] 풍작의 선물 (순서대로만 구매)", "items": [{"k": "seq", "dl": "계시수정", "fl": "", "r": 69, "l": "묶음 구매 500원 할인", "c": 16800.0, "d": 12.0, "e": 0, "f": 0, "g": 820.0, "n": ""}, {"k": "seq", "dl": "계시수정", "fl": "", "r": 70, "l": "1 (낱개) 묶음 샀으면 선택 X", "c": 400.0, "d": 1.0, "e": 0, "f": 0, "g": 10.0, "n": ""}, {"k": "seq", "dl": "계시수정", "fl": "", "r": 71, "l": "2 (낱개) 묶음 샀으면 선택 X", "c": 1500.0, "d": 1.0, "e": 0, "f": 0, "g": 60.0, "n": ""}, {"k": "seq", "dl": "계시수정", "fl": "", "r": 72, "l": "3 (낱개) 묶음 샀으면 선택 X", "c": 6200.0, "d": 4.0, "e": 0, "f": 0, "g": 300.0, "n": ""}, {"k": "seq", "dl": "계시수정", "fl": "", "r": 73, "l": "4 (낱개) 묶음 샀으면 선택 X", "c": 9200.0, "d": 6.0, "e": 0, "f": 0, "g": 450.0, "n": ""}]}, {"k": "color", "t": "♾️ 색감 패키지", "sub": "", "items": [{"k": "color", "dl": "계시수정", "fl": "", "r": 77, "l": "1 (묶음)", "c": 2300.0, "d": 3.0, "e": 0, "f": 0, "g": 90.0, "n": ""}, {"k": "color", "dl": "계시수정", "fl": "", "r": 78, "l": "2 (묶음)", "c": 2600.0, "d": 4.0, "e": 0, "f": 0, "g": 120.0, "n": ""}, {"k": "color", "dl": "계시수정", "fl": "", "r": 79, "l": "3 (묶음)", "c": 7000.0, "d": 8.0, "e": 0, "f": 0, "g": 360.0, "n": ""}, {"k": "color", "dl": "계시수정", "fl": "", "r": 80, "l": "4 (단일)", "c": 28000.0, "d": 20.0, "e": 0, "f": 0, "g": 1280.0, "n": ""}, {"k": "color", "dl": "계시수정", "fl": "", "r": 81, "l": "5 (단일)", "c": 129000.0, "d": 100.0, "e": 0, "f": 0, "g": 6480.0, "n": ""}]}, {"k": "warm", "t": "♾️ 따스함과 함께", "sub": "패키지 1개 구매 시 계시수정 1개 추가 제공되어 아예 합쳐서 표기함", "items": [{"k": "warm", "dl": "계시수정", "fl": "한정호박", "r": 86, "l": "1번", "c": 900.0, "d": 2.0, "e": 0, "f": 1.0, "g": 30.0, "n": "", "sh": "품에 가득한 온기"}, {"k": "warm", "dl": "계시수정", "fl": "한정호박", "r": 87, "l": "2번", "c": 2600.0, "d": 3.0, "e": 0, "f": 2.0, "g": 120.0, "n": ""}, {"k": "warm", "dl": "계시수정", "fl": "한정호박", "r": 88, "l": "3번", "c": 8000.0, "d": 6.0, "e": 0, "f": 5.0, "g": 380.0, "n": ""}, {"k": "warm", "dl": "계시수정", "fl": "한정호박", "r": 89, "l": "4번", "c": 18000.0, "d": 11.0, "e": 0, "f": 10.0, "g": 880.0, "n": ""}, {"k": "warm", "dl": "계시수정", "fl": "한정호박", "r": 90, "l": "5번", "c": 47000.0, "d": 21.0, "e": 0, "f": 20.0, "g": 2280.0, "n": ""}, {"k": "exch", "dl": "계시수정", "fl": "스타스톤", "r": 94, "l": "1번", "c": 0, "d": 3.0, "e": 0, "f": -60.0, "g": 0, "n": "", "sh": "따스한 태양의 빛 조각 (무한스타스톤 → 계시수정 교환)"}, {"k": "exch", "dl": "계시수정", "fl": "스타스톤", "r": 95, "l": "2번", "c": 0, "d": 4.0, "e": 0, "f": -150.0, "g": 0, "n": ""}, {"k": "exch", "dl": "계시수정", "fl": "스타스톤", "r": 96, "l": "3번", "c": 0, "d": 6.0, "e": 0, "f": -300.0, "g": 0, "n": ""}, {"k": "exch", "dl": "계시수정", "fl": "스타스톤", "r": 97, "l": "4번", "c": 0, "d": 11.0, "e": 0, "f": -680.0, "g": 0, "n": ""}, {"k": "exch", "dl": "계시수정", "fl": "스타스톤", "r": 98, "l": "5번", "c": 0, "d": 21.0, "e": 0, "f": -1400.0, "g": 0, "n": ""}, {"k": "exch", "dl": "계시수정", "fl": "스타스톤", "r": 99, "l": "6번", "c": 0, "d": 31.0, "e": 0, "f": -2200.0, "g": 0, "n": ""}]}, {"k": "misc", "t": "🛍️ 개별 판매", "sub": "", "items": [{"k": "misc", "dl": "계시수정", "fl": "", "r": 103, "l": "5일 출석 : 새로운 세계의 구상", "c": 1500.0, "d": 1.0, "e": 80.0, "f": 0, "g": 60.0, "n": ""}, {"k": "misc", "dl": "계시수정", "fl": "", "r": 104, "l": "소품팩 : 따뜻한 순간", "c": 400.0, "d": 1.0, "e": 0, "f": 0, "g": 10.0, "n": ""}, {"k": "misc", "dl": "계시수정", "fl": "", "r": 105, "l": "반년의 약속(27주)", "c": 11800.0, "d": 27.0, "e": 580.0, "f": 0, "g": 580.0, "n": ""}, {"k": "misc", "dl": "계시수정", "fl": "", "r": 106, "l": "반년의 약속(54주)", "c": 23000.0, "d": 54.0, "e": 1160.0, "f": 0, "g": 1080.0, "n": ""}, {"k": "misc", "dl": "계시수정", "fl": "", "r": 107, "l": "[복각] 비눗방울 여유", "c": 14000.0, "d": 0, "e": 0, "f": 0, "g": 680.0, "n": ""}]}], "tiers": [{"r": 112, "need": 60.0, "d": 0, "e": 60.0, "l": "1", "p": 0}, {"r": 113, "need": 180.0, "d": 0, "e": 120.0, "l": "2", "p": 0}, {"r": 114, "need": 300.0, "d": 0, "e": 200.0, "l": "3", "p": 0}, {"r": 115, "need": 680.0, "d": 0, "e": 200.0, "l": "4", "p": 0}, {"r": 116, "need": 980.0, "d": 0, "e": 300.0, "l": "5", "p": 0}, {"r": 117, "need": 1080.0, "d": 0, "e": 150.0, "l": "6", "p": 0}, {"r": 118, "need": 1180.0, "d": 0, "e": 150.0, "l": "7", "p": 0}, {"r": 119, "need": 1380.0, "d": 0, "e": 200.0, "l": "8", "p": 0}, {"r": 120, "need": 1580.0, "d": 0, "e": 200.0, "l": "9", "p": 0}, {"r": 121, "need": 1880.0, "d": 0, "e": 300.0, "l": "10", "p": 0}, {"r": 122, "need": 2180.0, "d": 0, "e": 300.0, "l": "11", "p": 0}, {"r": 123, "need": 2480.0, "d": 0, "e": 300.0, "l": "12", "p": 0}, {"r": 124, "need": 2880.0, "d": 0, "e": 300.0, "l": "13", "p": 0}, {"r": 125, "need": 3280.0, "d": 0, "e": 200.0, "l": "내일을 향한 서막(5성 세트)", "p": 1}, {"r": 126, "need": 3880.0, "d": 0, "e": 300.0, "l": "14", "p": 0}, {"r": 129, "need": 4680.0, "d": 0, "e": 200.0, "l": "내일을 향한 서막(5성 세트)", "p": 1}, {"r": 130, "need": 5180.0, "d": 0, "e": 300.0, "l": "15", "p": 0}, {"r": 131, "need": 6480.0, "d": 0, "e": 300.0, "l": "16", "p": 0}, {"r": 132, "need": 8880.0, "d": 0, "e": 300.0, "l": "17", "p": 0}, {"r": 133, "need": 9880.0, "d": 0, "e": 200.0, "l": "내일을 향한 서막(5성 세트)", "p": 1}, {"r": 134, "need": 10880.0, "d": 10.0, "e": 300.0, "l": "18", "p": 0}, {"r": 135, "need": 11880.0, "d": 0, "e": 200.0, "l": "내일을 향한 서막(5성 세트)", "p": 1}, {"r": 136, "need": 12880.0, "d": 0, "e": 200.0, "l": "", "p": 1}, {"r": 137, "need": 13880.0, "d": 0, "e": 200.0, "l": "", "p": 1}, {"r": 138, "need": 14880.0, "d": 0, "e": 200.0, "l": "", "p": 1}, {"r": 139, "need": 16880.0, "d": 0, "e": 200.0, "l": "", "p": 1}, {"r": 140, "need": 18880.0, "d": 0, "e": 200.0, "l": "", "p": 1}, {"r": 141, "need": 20880.0, "d": 10.0, "e": 200.0, "l": "", "p": 1}], "tips": ["대형 업데이트 때 공홈에서 웹 결제하면 할인 쿠폰을 준다. 다음에도 줄 지, 준다면 얼마짜리를 줄 지는 모름.", "% 쿠폰이 아니라 정액제 쿠폰이라 얼마 이상 사면 얼마 할인, 이런 식임.", "3.0 기준으로 20,000원 이상 구매 시 1,000원 할인(5%) 5장 / 43,000원 이상 구매 시 3,200원 할인(7.44%) 3장 / 110,000원 이상 구매 시 11,000원 할인(10%) 1장", "근데 쿠폰 적용 가능한 패키지가 시즌/후속/색감/염색/스타스톤 패키지 뿐임.", "예를 들어 시즌 5번 2개+후속 5번 2개는 9,200 X 4 = 36,800원 + 스타스톤 6,200원 = 43,000원이라 3,200원 할인 받을 수 있으니 잘 계산해 보자.", "AI한테 구매할 패키지랑 쿠폰 정보 던져 주면 비교해 주더라=ㅂ=)"]};
+const KEY='charge-calc-v1';
+let on=new Set();
+try{on=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...on]))}catch(e){}};
+const X={60:'3성 파츠',180:'3성 파츠',300:'3성 파츠',680:'3성 파츠',980:'3성 완성',1080:'4성 파츠',1180:'4성 파츠',1380:'4성 파츠, 프레임',1580:'4성 파츠',1880:'4성 파츠',2180:'4성 파츠',2480:'4성 파츠',2880:'4성 완성, 모모 망토, 모모 포즈',3880:'4성 진화 세트, 포즈',5180:'설치물, 명함',6480:'설치물',8880:'설치물',13880:'5성 완성, 모모 망토, 프레임',14880:'5성 메이크업',16880:'마음빛 가운데점 5성 진화 파츠',18880:'마음빛 가운데점 5성 진화 파츠',20880:'5성 진화 파츠'};
+const setBH=()=>document.documentElement.style.setProperty('--bh',document.getElementById('bar').offsetHeight+'px');
+const N=x=>Number(x||0).toLocaleString('ko-KR');
+const all=D.secs.flatMap(s=>s.items);
+const byR=Object.fromEntries(all.map(i=>[i.r,i]));
+// 택1 / 묶음-낱개 배타 규칙
+const EX={11:[12],12:[11],105:[106],106:[105],41:[42,43],42:[41],43:[41],69:[70,71,72,73],70:[69],71:[69],72:[69],73:[69]};
+const SEQ=[70,71,72,73];
+function toggle(r,chk){
+  if(chk){on.add(r);(EX[r]||[]).forEach(x=>on.delete(x));
+    const q=SEQ.indexOf(r);if(q>0)SEQ.slice(0,q).forEach(x=>on.add(x));}
+  else{on.delete(r);const q=SEQ.indexOf(r);if(q>=0)SEQ.slice(q+1).forEach(x=>on.delete(x));}
+  save();render();
+}
+const app=document.getElementById('app');
+const opened={};
+function unit(i){
+  if(!i.c||i.k==='exch')return '';
+  const cr=i.d+i.e/120+(i.k==='warm'?0:i.f/120);
+  if(cr<=0)return '';
+  return `<div class="chips">(개당 가격 ${N(Math.round(i.c/cr))}원)</div>`;
+}
+function chips(i){
+  const a=[];
+  if(i.d)a.push(`${i.dl||'계시수정'} ${N(i.d)}`);
+  if(i.e)a.push(`다이아 ${N(i.e)}`);
+  if(i.f)a.push(`${i.fl||'스타스톤'} ${N(i.f)}`);
+  if(i.g)a.push(`충전 ${N(i.g)}P`);
+  return a.join(' · ');
+}
+function calc(){
+  const T={c:0,d:0,e:0,f:0,g:0,hb:0,s4:0,el:0};
+  all.forEach(i=>{ if(!on.has(i.r))return;
+    T.c+=i.c;T.d+=i.d;T.e+=i.e;T.g+=i.g;
+    if(i.k==='warm')T.hb+=i.f;else T.f+=i.f;
+    if(i.k==='follow')T.s4+=i.d;
+  });
+  let td=0,te=0;
+  D.tiers.forEach(t=>{ if(t.need<=T.g){td+=t.d;te+=t.e;} });
+  const ex=Math.min(10,Math.max(0,Math.floor((T.g-3890)/200)));
+  T.nd=td+ex;T.ne=te;T.ex=ex;
+  T.D=T.d+T.nd;T.E=T.e+te;
+  return T;
+}
+function render(){
+  const T=calc();
+  app.innerHTML='';
+  D.secs.forEach(s=>{
+    const d=document.createElement('details');
+    if(opened[s.k])d.open=true;
+    const n=s.items.filter(i=>on.has(i.r)).length;
+    const sub=s.items.filter(i=>on.has(i.r)).reduce((a,i)=>a+i.c,0);
+    d.innerHTML=`<summary><span>${s.t}${s.sub?`<div class="ss">${s.sub}</div>`:''}</span><small>${n?n+'개 · '+N(sub)+'원':''}</small></summary>`;
+    d.addEventListener('toggle',()=>{opened[s.k]=d.open});
+    s.items.forEach(i=>{
+      if(i.sh){const h=document.createElement('div');h.className='sh';h.textContent=i.sh;d.appendChild(h);}
+      const l=document.createElement('label');l.className='it'+(on.has(i.r)?' on':'');
+      l.innerHTML=`<input type="checkbox" ${on.has(i.r)?'checked':''}><div class="b"><div class="t"><b class="${i.gray?'gr':''}">${i.ind?`<span style="visibility:hidden">${i.ind}</span>`:''}${i.l}</b><span class="p">${i.c?N(i.c)+'원':''}</span></div><div class="chips">${chips(i)}</div>${unit(i)}${i.n?`<div class="nt">${i.n}</div>`:''}</div>`;
+      l.querySelector('input').addEventListener('change',e=>toggle(i.r,e.target.checked));
+      d.appendChild(l);
+    });
+    app.appendChild(d);
+  });
+  // 누적 충전 보상
+  const d=document.createElement('details');d.open=!!opened.tier;
+  d.innerHTML=`<summary style="flex-wrap:wrap"><span>🎁 누적 충전 보상</span><small>${N(T.g)}P → 계시수정 ${N(T.nd)} · 다이아 ${N(T.ne)}</small><div class="ss" style="flex-basis:100%;margin:-4px 0 0">3,890P 이후 200P마다 계시수정 1개 (최대 10개) : 현재 ${T.ex}개 획득</div></summary>`;
+  d.addEventListener('toggle',()=>{opened.tier=d.open});
+  const tw=document.createElement('div');tw.className='tiers';
+  tw.innerHTML=D.tiers.map(t=>`<span class="${t.need<=T.g?'ok':''}">${N(t.need)}P${t.d?' · 계시수정 '+t.d:''}${t.e?' · 다이아 '+t.e:''}${X[t.need]?' · '+X[t.need].replace(/, /g,' · ').replace(' 가운데점 ',' · '):(t.p?' · 5성 파츠':'')}</span>`).join('')
+   ;
+  d.appendChild(tw);app.appendChild(d);
+  // 총계 바
+  document.getElementById('won').textContent=N(T.c)+'원';
+  const dc=Math.floor(T.E/120),st=Math.floor(T.f/120);
+  document.getElementById('sm').innerHTML=
+   `<div>계시수정<b>${N(T.D)}</b></div><div>다이아<b>${N(T.E)}</b></div><div>무한스타스톤<b>${N(T.f)}</b></div>`+
+   `<div>한정호박<b>${N(T.hb)}</b></div><div>4성수정<b>${N(T.s4)}</b></div><div>충전 포인트<b>${N(T.g)}</b></div>`+
+   `<div class="full"><span>획득한 다이아는 수정 몇 개 치?</span><b>${dc}개 + ${T.E%120}</b></div><div class="full"><span>획득한 무한스타스톤은 수정 몇 개 치?</span><b>${st}개 + ${T.f>=0?T.f%120:0}</b></div>`;
+  window._T=T;setBH();
+}
+document.getElementById('rs').onclick=()=>{on.clear();save();render();};
+document.getElementById('cp').innerHTML=D.tips.map(x=>`<p>${x}</p>`).join('');
+render();
+window.addEventListener('resize',setBH);
+document.getElementById('tip').addEventListener('toggle',e=>{if(e.target.open)setTimeout(()=>{setBH();e.target.scrollIntoView({block:'end',behavior:'smooth'})},60)});
+</script></body></html>
